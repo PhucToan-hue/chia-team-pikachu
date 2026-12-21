@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bốc Thăm Chia Team - Pikachu Siêu Cấp Vip Pro 3-5</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0; padding: 16px;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #f8fafc; min-height: 100vh;
+    }
+    .container { max-width: 520px; margin: 0 auto; }
+    .header { text-align: center; margin-bottom: 18px; }
+    .header h1 { margin: 0; font-size: 22px; color: #facc15; text-transform: uppercase; letter-spacing: 0.5px; }
+    .header p { margin: 6px 0 0; font-size: 13px; color: #94a3b8; }
+    .card {
+      background: #1e293b; border: 1px solid #334155;
+      border-radius: 14px; padding: 16px; margin-bottom: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+    label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 6px; font-weight: 600; }
+    input, select {
+      width: 100%; padding: 12px; border-radius: 10px;
+      border: 1px solid #475569; background: #0f172a;
+      color: #fff; font-size: 15px; margin-bottom: 12px;
+    }
+    .btn {
+      width: 100%; padding: 14px; border: none; border-radius: 10px;
+      font-size: 16px; font-weight: 700; cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(90deg, #facc15, #f59e0b); color: #0f172a; }
+    .btn-copy { background: #3b82f6; color: #fff; margin-top: 8px; padding: 10px; font-size: 14px; }
+    .btn-reset { background: transparent; border: 1px solid #ef4444; color: #ef4444; margin-top: 10px; padding: 8px; font-size: 13px; }
+    .result-box {
+      display: none; text-align: center; padding: 14px;
+      border-radius: 12px; margin-top: 12px; font-weight: 700; font-size: 17px;
+    }
+    .team-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .team-col {
+      background: #0f172a; border-radius: 12px; padding: 12px;
+      border: 1px solid #334155;
+    }
+    .team-col h3 { margin: 0 0 6px; font-size: 16px; text-align: center; }
+    .team-a h3 { color: #38bdf8; }
+    .team-b h3 { color: #fb7185; }
+    .badge {
+      font-size: 11px; text-align: center; color: #cbd5e1;
+      background: #1e293b; padding: 4px 6px; border-radius: 6px; margin-bottom: 10px;
+    }
+    ul { list-style: none; padding: 0; margin: 0; font-size: 13px; }
+    li {
+      padding: 6px 8px; border-bottom: 1px solid #1e293b;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .tag { font-size: 10px; padding: 2px 5px; border-radius: 4px; font-weight: 700; }
+    .tag-nam { background: #0284c7; color: #fff; }
+    .tag-nu { background: #db2777; color: #fff; }
+    .status { font-size: 12px; text-align: center; color: #34d399; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>⚡ Bốc Thăm Chia Team</h1>
+      <p>Pikachu Siêu Cấp Vip Pro 3-5 • 20 Nam & 4 Nữ</p>
+    </div>
+
+    <div id="connStatus" class="status">🔄 Đang kết nối dữ liệu trực tuyến...</div>
+
+    <div class="card">
+      <label for="playerName">Tên của bạn:</label>
+      <input type="text" id="playerName" placeholder="Ví dụ: Anh Quý, Toàn..." maxlength="30" />
+
+      <label for="gender">Giới tính:</label>
+      <select id="gender">
+        <option value="nam">Nam (Tối đa 10/Team)</option>
+        <option value="nu">Nữ (Tối đa 2/Team)</option>
+      </select>
+
+      <button class="btn btn-primary" id="drawBtn">🎲 BỐC THĂM NGẪU NHIÊN</button>
+      <div id="resultBox" class="result-box"></div>
+    </div>
+
+    <div class="card">
+      <div class="team-grid">
+        <div class="team-col team-a">
+          <h3>TEAM A</h3>
+          <div class="badge" id="countA">0/10 Nam • 0/2 Nữ</div>
+          <ul id="listA"></ul>
+        </div>
+        <div class="team-col team-b">
+          <h3>TEAM B</h3>
+          <div class="badge" id="countB">0/10 Nam • 0/2 Nữ</div>
+          <ul id="listB"></ul>
+        </div>
+      </div>
+      <button class="btn btn-copy" id="copyBtn">📋 Copy danh sách gửi Zalo</button>
+      <button class="btn btn-reset" id="resetBtn">⚠️ Reset toàn bộ (Dành cho BTC)</button>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue, runTransaction, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    // === DÁN FIREBASE CONFIG CỦA BẠN VÀO ĐÂY ===
+    const firebaseConfig = {
+      apiKey: "DAN_API_KEY_CUA_BAN",
+      authDomain: "DAN_AUTH_DOMAIN_CUA_BAN",
+      databaseURL: "DAN_DATABASE_URL_CUA_BAN",
+      projectId: "DAN_PROJECT_ID_CUA_BAN",
+      storageBucket: "DAN_STORAGE_BUCKET_CUA_BAN",
+      messagingSenderId: "DAN_SENDER_ID_CUA_BAN",
+      appId: "DAN_APP_ID_CUA_BAN"
+    };
+    // ============================================
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const playersRef = ref(db, "pikachu_draw/players");
+
+    const LIMITS = { nam: 10, nu: 2 };
+    let currentPlayers = [];
+
+    // Lắng nghe dữ liệu real-time
+    onValue(playersRef, (snapshot) => {
+      document.getElementById("connStatus").textContent = "🟢 Đã đồng bộ trực tuyến (Real-time)";
+      const data = snapshot.val();
+      currentPlayers = data ? Object.values(data) : [];
+      renderTeams();
+    }, (err) => {
+      document.getElementById("connStatus").textContent = "🔴 Lỗi kết nối Firebase - kiểm tra lại Config!";
+      console.error(err);
+    });
+
+    function renderTeams() {
+      const listA = document.getElementById("listA");
+      const listB = document.getElementById("listB");
+      listA.innerHTML = ""; listB.innerHTML = "";
+
+      let aNam = 0, aNu = 0, bNam = 0, bNu = 0;
+
+      currentPlayers.forEach(p => {
+        const li = document.createElement("li");
+        const tag = p.gender === "nam" ? '<span class="tag tag-nam">NAM</span>' : '<span class="tag tag-nu">NỮ</span>';
+        li.innerHTML = `<span>${p.name}</span>${tag}`;
+        if (p.team === "A") {
+          listA.appendChild(li);
+          if (p.gender === "nam") aNam++; else aNu++;
+        } else {
+          listB.appendChild(li);
+          if (p.gender === "nam") bNam++; else bNu++;
+        }
+      });
+
+      document.getElementById("countA").textContent = `${aNam}/10 Nam • ${aNu}/2 Nữ`;
+      document.getElementById("countB").textContent = `${bNam}/10 Nam • ${bNu}/2 Nữ`;
+    }
+
+    // Xử lý bốc thăm dùng Transaction (tránh 2 người bấm cùng lúc bị lố suất)
+    document.getElementById("drawBtn").addEventListener("click", async () => {
+      const nameInput = document.getElementById("playerName");
+      const name = nameInput.value.trim();
+      const gender = document.getElementById("gender").value;
+      const resultBox = document.getElementById("resultBox");
+
+      if (!name) {
+        alert("Vui lòng nhập tên của bạn trước khi bốc!");
+        return;
+      }
+
+      if (localStorage.getItem("pikachu_has_drawn") === "true") {
+        if (!confirm("Thiết bị này đã từng bốc rồi. Bạn chắc chắn muốn bốc hộ người khác?")) return;
+      }
+
+      const btn = document.getElementById("drawBtn");
+      btn.disabled = true;
+      btn.textContent = "Đang bốc thăm...";
+
+      let assignedTeam = null;
+      let errorMsg = "";
+
+      try {
+        await runTransaction(playersRef, (currentData) => {
+          const list = currentData ? Object.values(currentData) : [];
+          // Kiểm tra trùng tên
+          if (list.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+            errorMsg = "Tên này đã được bốc rồi!";
+            return;
+          }
+
+          const countA = list.filter(p => p.team === "A" && p.gender === gender).length;
+          const countB = list.filter(p => p.team === "B" && p.gender === gender).length;
+          const max = LIMITS[gender];
+
+          if (countA >= max && countB >= max) {
+            errorMsg = `Đã đủ số lượng ${gender === "nam" ? "Nam (20/20)" : "Nữ (4/4)"} rồi!`;
+            return;
+          }
+
+          if (countA >= max) assignedTeam = "B";
+          else if (countB >= max) assignedTeam = "A";
+          else assignedTeam = Math.random() < 0.5 ? "A" : "B";
+
+          const nextData = currentData ? { ...currentData } : {};
+          const id = Date.now() + "_" + Math.floor(Math.random() * 1000);
+          nextData[id] = { name, gender, team: assignedTeam, time: Date.now() };
+          return nextData;
+        });
+
+        resultBox.style.display = "block";
+        if (errorMsg) {
+          resultBox.style.background = "#7f1d1d";
+          resultBox.textContent = "⚠️ " + errorMsg;
+        } else if (assignedTeam) {
+          localStorage.setItem("pikachu_has_drawn", "true");
+          resultBox.style.background = assignedTeam === "A" ? "#0369a1" : "#be123c";
+          resultBox.textContent = `🎉 Chúc mừng ${name} đã vào TEAM ${assignedTeam}!`;
+          nameInput.value = "";
+        }
+      } catch (e) {
+        alert("Có lỗi xảy ra, vui lòng thử lại!");
+        console.error(e);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🎲 BỐC THĂM NGẪU NHIÊN";
+      }
+    });
+
+    // Copy danh sách gửi Zalo
+    document.getElementById("copyBtn").addEventListener("click", () => {
+      const teamA = currentPlayers.filter(p => p.team === "A").map(p => `- ${p.name} (${p.gender === "nam" ? "Nam" : "Nữ"})`).join("\n");
+      const teamB = currentPlayers.filter(p => p.team === "B").map(p => `- ${p.name} (${p.gender === "nam" ? "Nam" : "Nữ"})`).join("\n");
+      const text = `⚡ DANH SÁCH CHIA TEAM - PIKACHU SIÊU CẤP VIP PRO 3-5\n\n🔵 TEAM A:\n${teamA || "(Chưa có)"}\n\n🔴 TEAM B:\n${teamB || "(Chưa có)"}`;
+      navigator.clipboard.writeText(text).then(() => alert("Đã copy danh sách! Bạn dán vào Zalo nhé."));
+    });
+
+    // Reset dành cho BTC
+    document.getElementById("resetBtn").addEventListener("click", async () => {
+      const pass = prompt("Nhập mật khẩu BTC để xóa toàn bộ dữ liệu (mặc định: 1234):");
+      if (pass === "1234") {
+        await set(playersRef, null);
+        localStorage.removeItem("pikachu_has_drawn");
+        alert("Đã reset sạch danh sách!");
+      } else if (pass !== null) {
+        alert("Sai mật khẩu!");
+      }
+    });
+  </script>
+</body>
+</html>
