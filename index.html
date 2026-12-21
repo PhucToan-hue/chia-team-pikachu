@@ -108,38 +108,18 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, onValue, runTransaction, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    // === DÁN FIREBASE CONFIG CỦA BẠN VÀO ĐÂY ===
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyClenZA3zGsPxtjzzG5EJBOFbbmvUtI6C4",
-  authDomain: "pikachu-a3509.firebaseapp.com",
-  projectId: "pikachu-a3509",
-  storageBucket: "pikachu-a3509.firebasestorage.app",
-  messagingSenderId: "279826349939",
-  appId: "1:279826349939:web:e7cf0d04c476f728830f06",
-  measurementId: "G-NXB76Y9Z3B"
-};
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+    // === CẤU HÌNH FIREBASE ĐÃ ĐIỀN SẴN ===
     const firebaseConfig = {
-      apiKey: "DAN_API_KEY_CUA_BAN",
-      authDomain: "DAN_AUTH_DOMAIN_CUA_BAN",
-      databaseURL: "DAN_DATABASE_URL_CUA_BAN",
-      projectId: "DAN_PROJECT_ID_CUA_BAN",
-      storageBucket: "DAN_STORAGE_BUCKET_CUA_BAN",
-      messagingSenderId: "DAN_SENDER_ID_CUA_BAN",
-      appId: "DAN_APP_ID_CUA_BAN"
+      apiKey: "AIzaSyClenZA3zGsPxtjzzG5EJBOFbbmvUtI6C4",
+      authDomain: "pikachu-a3509.firebaseapp.com",
+      databaseURL: "https://pikachu-a3509-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "pikachu-a3509",
+      storageBucket: "pikachu-a3509.firebasestorage.app",
+      messagingSenderId: "279826349939",
+      appId: "1:279826349939:web:8dd9e2ad7812799e830f06",
+      measurementId: "G-5F1884DZYK"
     };
-    // ============================================
+    // ======================================
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
@@ -155,7 +135,7 @@ const analytics = getAnalytics(app);
       currentPlayers = data ? Object.values(data) : [];
       renderTeams();
     }, (err) => {
-      document.getElementById("connStatus").textContent = "🔴 Lỗi kết nối Firebase - kiểm tra lại Config!";
+      document.getElementById("connStatus").textContent = "🔴 Lỗi kết nối Firebase - kiểm tra lại Rules!";
       console.error(err);
     });
 
